@@ -82,7 +82,7 @@ private data class FeedPost(
 @Composable
 private fun LoopApp() {
     var selectedTab by remember { mutableStateOf(LoopTab.HOME) }
-    val likedPostIds = remember { mutableStateListOf<Int>() }
+    var likedPostIds by remember { mutableStateOf(setOf<Int>()) }
     val posts = remember {
         listOf(
             FeedPost(1, "maya.chen", "Maya Chen", "Little moments, big memories.", 2400, "M", Color(0xFFB7A4E8)),
@@ -221,8 +221,11 @@ private fun HomeScreen(
                 post = post,
                 liked = likedPostIds.contains(post.id),
                 onLike = {
-                    if (likedPostIds.contains(post.id)) likedPostIds.remove(post.id)
-                    else likedPostIds.add(post.id)
+                    likedPostIds = if (post.id in likedPostIds) {
+                        likedPostIds - post.id
+                    } else {
+                        likedPostIds + post.id
+                    }
                 }
             )
         }
