@@ -116,6 +116,13 @@ private fun LoopApp() {
             LoopTab.HOME -> HomeScreen(
                 posts = posts,
                 likedPostIds = likedPostIds,
+                onToggleLike = { postId ->
+                    likedPostIds = if (postId in likedPostIds) {
+                        likedPostIds - postId
+                    } else {
+                        likedPostIds + postId
+                    }
+                },
                 modifier = Modifier.padding(innerPadding)
             )
             LoopTab.EXPLORE -> FeatureScreen(
@@ -145,7 +152,8 @@ private fun LoopApp() {
 @Composable
 private fun HomeScreen(
     posts: List<FeedPost>,
-    likedPostIds: List<Int>,
+    likedPostIds: Set<Int>,
+    onToggleLike: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -220,13 +228,7 @@ private fun HomeScreen(
             PostCard(
                 post = post,
                 liked = likedPostIds.contains(post.id),
-                onLike = {
-                    likedPostIds = if (post.id in likedPostIds) {
-                        likedPostIds - post.id
-                    } else {
-                        likedPostIds + post.id
-                    }
-                }
+                onLike = { onToggleLike(post.id) }
             )
         }
     }
